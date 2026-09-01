@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>A.Bible26</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+
+  <style>
+    :root {
+      /* TEMA SCURO (DEFAULT) */
+      --bg-primary: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-hover: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --highlight-color: #fde047;
+      --note-bg: rgba(253, 224, 71, 0.4);
+      --note-border: #eab308;
+      --doc-accent: #a855f7;
+      --border: #334155;
+      --reader-font-size: 1.15rem;
+    }
+
+    [data-theme="light"] {
+      /* TEMA CHIARO */
+      --bg-primary: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-hover: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --highlight-color: #ca8a04;
+      --note-bg: #fef08a;
+      --note-border: #eab308;
+      --doc-accent: #9333ea;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    #app { display: flex; width: 100%; height: 100%; }
+
+    aside#left-panel {
+      width: 260px;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem;
+      gap: 1.2rem;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .brand-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    h1 { font-size: 1.5rem; color: var(--accent); letter-spacing: -0.5px; }
+
+    .app-version-info {
+      font-size: 8pt;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+      line-height: 1.3;
+    }
+
+    .control-group { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    select, input[type="file"], input[type="text"], button {
+      background: var(--bg-primary);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="text"] { cursor: text; }
+    select:focus, input:focus, button:focus { border-color: var(--accent); }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: var(--accent-hover); }
+
+    .btn-secondary { background: var(--bg-hover); color: var(--text-main); }
+    .btn-secondary:hover { background: var(--border); }
+
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+
+    .dropdown-with-edit { display: flex; gap: 0.5rem; align-items: center; }
+    .dropdown-with-edit select { flex: 1; width: 0; text-overflow: ellipsis; }
+    .btn-edit-sm { padding: 0.75rem 0.8rem; font-size: 0.85rem; }
+
+    .nav-header-controls { display: flex; align-items: center; gap: 0.75rem; }
+    .btn-nav-chap { padding: 0.4rem 0.8rem; font-size: 1rem; }
+
+    .bottom-nav-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    header {
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-surface);
+    }
+
+    .font-controls { display: flex; gap: 0.4rem; align-items: center; }
+    .font-controls button { padding: 0.4rem 0.8rem; font-size: 0.9rem; }
+
+    .content-container { display: flex; flex: 1; overflow: hidden; }
+
+    #reader {
+      flex: 1;
+      padding: 2rem 2.5rem;
+      overflow-y: auto;
+      line-height: 1.7;
+      font-size: var(--reader-font-size);
+    }
+
+    .verse { margin-bottom: 1rem; display: flex; align-items: baseline; gap: 1rem; }
+    .verse-number {
+      font-size: 0.8em;
+      font-weight: bold;
+      color: var(--accent);
+      user-select: none;
+      min-width: 1.8rem;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .verse-text { flex: 1; }
+
+    /* EVIDENZIAZIONE: SOLO SOTTOLINEATURA GIALLA */
+    .highlighted {
+      background-color: transparent;
+      text-decoration: underline 3px solid var(--highlight-color);
+      text-underline-offset: 3px;
+    }
+
+    /* NOTA: EVIDENZIATA CON SFONDO GIALLO */
+    .has-note {
+      cursor: pointer;
+      background-color: var(--note-bg);
+      border-bottom: 2px solid var(--note-border);
+      padding: 0 3px;
+      border-radius: 3px;
+      color: #000;
+      font-weight: 500;
+    }
+
+    .has-doc {
+      background-color: rgba(168, 85, 247, 0.2);
+      border-bottom: 2px solid var(--doc-accent);
+      cursor: pointer;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    aside#right-panel {
+      width: 320px;
+      background-color: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem;
+      gap: 1.2rem;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .panel-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .panel-box-title {
+      font-size: 0.85rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    #search-results {
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .search-item {
+      background: var(--bg-surface);
+      padding: 0.5rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .search-item:hover { border-color: var(--accent); }
+
+    #panel-content-display {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 80px;
+    }
+
+    #context-menu {
+      display: none;
+      position: absolute;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 2000;
+      flex-direction: column;
+      padding: 0.4rem;
+      gap: 0.2rem;
+      min-width: 180px;
+    }
+
+    #context-menu button {
+      background: transparent;
+      color: var(--text-main);
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 4px;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    #context-menu button:hover { background: var(--bg-hover); color: var(--accent); }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+    }
+
+    .modal-content {
+      background: var(--bg-surface);
+      padding: 2rem;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 550px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      border: 1px solid var(--border);
+      max-height: 80vh;
+    }
+
+    textarea {
+      background: var(--bg-primary);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 8px;
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    @media (max-width: 900px) {
+      #app { flex-direction: column; }
+      aside#left-panel, aside#right-panel { width: 100%; height: auto; padding: 1rem; }
+      .content-container { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <aside id="left-panel">
+      <div class="brand-container">
+        <h1>A.Bible26</h1>
+        <span class="app-version-info">v0.8 - 01/09/2026</span>
+        <span class="app-version-info">Credits: Bruno A.M.</span>
+      </div>
+
+      <button id="btn-install-pwa" style="display: none; width: 100%; background: #22c55e; color: #000;" title="Installa come applicazione">
+        📲 Installa App
+      </button>
+      
+      <div class="control-group">
+        <label>Libro & Capitolo</label>
+        <select id="book-select"></select>
+        <select id="chapter-select" style="margin-top: 0.25rem;"></select>
+      </div>
+
+      <div class="control-group">
+        <label>Segnalibri Salvati</label>
+        <div class="dropdown-with-edit">
+          <select id="bookmarks-select">
+            <option value="">Nessun segnalibro salvato</option>
+          </select>
+          <button id="btn-edit-bookmark" class="btn-secondary btn-edit-sm" title="Modifica segnalibro">Edit</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Note Capitolo</label>
+        <div class="dropdown-with-edit">
+          <select id="notes-select">
+            <option value="">Nessuna nota presente</option>
+          </select>
+          <button id="btn-edit-note" class="btn-secondary btn-edit-sm" title="Modifica nota">Edit</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>File di Studio</label>
+        <div class="dropdown-with-edit">
+          <select id="docs-select">
+            <option value="">Nessun file caricato</option>
+          </select>
+          <button id="btn-open-doc" class="btn-secondary btn-edit-sm" title="Apri file">Apri</button>
+        </div>
+      </div>
+    </aside>
+
+    <main id="main-content">
+      <header>
+        <div class="nav-header-controls">
+          <button id="btn-prev-chap-head" class="btn-secondary btn-nav-chap" title="Capitolo precedente">◄</button>
+          <div>
+            <h2 id="current-title">Seleziona Libro</h2>
+            <span id="version-tag" style="color: var(--text-muted); font-size: 0.9rem;">Versione: Nessuna</span>
+          </div>
+          <button id="btn-next-chap-head" class="btn-secondary btn-nav-chap" title="Capitolo successivo">►</button>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <button id="btn-toggle-theme" class="btn-secondary" title="Cambia tema">🌙 Scuro</button>
+          <div class="font-controls">
+            <button id="btn-font-decrease" class="btn-secondary" title="Rimpicciolisci testo">A-</button>
+            <button id="btn-font-increase" class="btn-secondary" title="Ingrandisci testo">A+</button>
+          </div>
+          <button id="btn-open-versions-modal" class="btn-secondary">⚙ Gestisci Versioni</button>
+        </div>
+      </header>
+
+      <div class="content-container">
+        <section id="reader"></section>
+
+        <aside id="right-panel">
+          <div class="panel-box">
+            <span class="panel-box-title">🔍 Ricerca Testo</span>
+            <input type="text" id="search-input" placeholder="Cerca parola o frase...">
+            <div id="search-results"></div>
+          </div>
+
+          <div class="panel-box">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="panel-box-title" id="panel-view-title">Dettagli / Contenuto</span>
+              <button id="btn-clear-panel" class="btn-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Chiudi</button>
+            </div>
+            <div id="panel-content-display">Seleziona una nota o un file di studio per visualizzarne il contenuto qui.</div>
+            <div id="panel-actions" style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.5rem;"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div id="context-menu">
+        <button id="ctx-highlight">🎨 Evidenzia</button>
+        <button id="ctx-add-note">📝 Aggiungi Nota</button>
+        <button id="ctx-attach-doc">📎 Allega File di Studio</button>
+        <button id="ctx-add-bookmark">★ Aggiungi Segnalibro</button>
+      </div>
+      <input type="file" id="doc-file-input" accept=".txt,.pdf,.doc,.docx" style="display: none;">
+    </main>
+  </div>
+
+  <div class="modal" id="versions-modal">
+    <div class="modal-content">
+      <h3>Gestione Versioni Bibbia</h3>
+      <div class="control-group">
+        <label>Importa Nuova Versione JSON</label>
+        <input type="file" id="json-input" accept=".json" multiple>
+      </div>
+      <div class="control-group">
+        <label>Versione Attiva</label>
+        <select id="version-select"></select>
+      </div>
+      <div style="display: flex; gap: 0.5rem; justify-content: space-between; margin-top: 1rem;">
+        <button id="btn-delete-version" class="btn-danger">Rimuovi Versione Selezionata</button>
+        <button id="btn-close-versions-modal" class="btn-secondary">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="note-modal">
+    <div class="modal-content">
+      <h3 id="modal-note-title">Nota al Testo</h3>
+      <div class="control-group">
+        <label>Testo/Parola della Nota</label>
+        <input type="text" id="modal-note-label-input" placeholder="Parola evidenziata...">
+      </div>
+      <div class="control-group">
+        <label>Contenuto Nota di Studio</label>
+        <textarea id="modal-note-input" placeholder="Scrivi qui la tua nota..."></textarea>
+      </div>
+      <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+        <button id="modal-delete-note" class="btn-danger" style="display: none; margin-right: auto;">Elimina Nota</button>
+        <button id="modal-cancel" style="background: transparent; color: var(--text-main);">Annulla</button>
+        <button id="modal-save">Salva Nota</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="bookmark-modal">
+    <div class="modal-content">
+      <h3>Modifica Segnalibro</h3>
+      <div class="control-group">
+        <label>Etichetta Segnalibro</label>
+        <input type="text" id="modal-bookmark-label-input" placeholder="Nome segnalibro...">
+      </div>
+      <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+        <button id="modal-delete-bookmark" class="btn-danger" style="margin-right: auto;">Elimina Segnalibro</button>
+        <button id="modal-cancel-bookmark" style="background: transparent; color: var(--text-main);">Annulla</button>
+        <button id="modal-save-bookmark">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (window.location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById('btn-install-pwa');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = 'block';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          btnInstall.style.display = 'none';
+        }
+        deferredPrompt = null;
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      btnInstall.style.display = 'none';
+      deferredPrompt = null;
+    });
+  </script>
+
+  <script>
+    const defaultBookNames = {
+      1: "Genesi", 2: "Esodo", 3: "Levitico", 4: "Numeri", 5: "Deuteronomio",
+      6: "Giosuè", 7: "Giudici", 8: "Rut", 9: "1 Samuele", 10: "2 Samuele",
+      11: "1 Re", 12: "2 Re", 13: "1 Cronache", 14: "2 Cronache", 15: "Esdra",
+      16: "Neemia", 17: "Ester", 18: "Giobbe", 19: "Salmi", 20: "Proverbi",
+      21: "Ecclesiaste", 22: "Cantico dei Cantici", 23: "Isaia", 24: "Geremia", 25: "Lamentazioni",
+      26: "Ezechiele", 27: "Daniele", 28: "Osea", 29: "Gioele", 30: "Amos",
+      31: "Abdia", 32: "Giona", 33: "Michea", 34: "Naum", 35: "Abacuc",
+      36: "Sofonia", 37: "Aggeo", 38: "Zaccaria", 39: "Malachia",
+      40: "Matteo", 41: "Marco", 42: "Luca", 43: "Giovanni", 44: "Atti",
+      45: "Romani", 46: "1 Corinzi", 47: "2 Corinzi", 48: "Galati", 49: "Efesini",
+      50: "Filippesi", 51: "Colossesi", 52: "1 Tessalonicesi", 53: "2 Tessalonicesi", 54: "1 Timoteo",
+      55: "2 Timoteo", 56: "Tito", 57: "Filemone", 58: "Ebrei", 59: "Giacomo",
+      60: "1 Pietro", 61: "2 Pietro", 62: "1 Giovanni", 63: "2 Giovanni", 64: "3 Giovanni",
+      65: "Giuda", 66: "Apocalisse"
+    };
+
+    const DB_NAME = 'ABible26_DB';
+    const DB_VERSION = 2;
+    const STORE_VERSIONS = 'versions';
+    const STORE_DOCS = 'documents';
+    let db = null;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const dbInstance = e.target.result;
+          if (!dbInstance.objectStoreNames.contains(STORE_VERSIONS)) {
+            dbInstance.createObjectStore(STORE_VERSIONS, { keyPath: 'name' });
+          }
+          if (!dbInstance.objectStoreNames.contains(STORE_DOCS)) {
+            dbInstance.createObjectStore(STORE_DOCS, { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function saveVersionToDB(name, verses) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_VERSIONS, 'readwrite');
+        tx.objectStore(STORE_VERSIONS).put({ name: name, verses: verses });
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getVersionFromDB(name) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_VERSIONS, 'readonly');
+        const req = tx.objectStore(STORE_VERSIONS).get(name);
+        req.onsuccess = () => resolve(req.result ? req.result.verses : []);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getAllVersionNamesFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_VERSIONS, 'readonly');
+        const req = tx.objectStore(STORE_VERSIONS).getAllKeys();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function deleteVersionFromDB(name) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_VERSIONS, 'readwrite');
+        tx.objectStore(STORE_VERSIONS).delete(name);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function saveDocToDB(docId, fileName, fileType, contentArrayBuffer, textPreview) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_DOCS, 'readwrite');
+        tx.objectStore(STORE_DOCS).put({
+          id: docId, fileName: fileName, fileType: fileType, data: contentArrayBuffer, preview: textPreview
+        });
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getDocFromDB(docId) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_DOCS, 'readonly');
+        const req = tx.objectStore(STORE_DOCS).get(docId);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getAllDocsFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_DOCS, 'readonly');
+        const req = tx.objectStore(STORE_DOCS).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function deleteDocFromDB(docId) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_DOCS, 'readwrite');
+        tx.objectStore(STORE_DOCS).delete(docId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    let currentTheme = localStorage.getItem('ABible26_theme') || 'dark';
+    let currentVersion = localStorage.getItem('ABible26_activeVersion') || "";
+    let currentBook = localStorage.getItem('ABible26_activeBook') || "";
+    let currentChapter = parseInt(localStorage.getItem('ABible26_activeChapter')) || 1;
+    let currentFontSize = parseFloat(localStorage.getItem('ABible26_fontSize')) || 1.15;
+    let annotations = JSON.parse(localStorage.getItem('ABible26_annotations')) || {};
+    
+    let rawBookmarks = JSON.parse(localStorage.getItem('ABible26_bookmarks')) || [];
+    let bookmarks = rawBookmarks.map((b, index) => {
+      if (typeof b === 'string') {
+        return { id: 'bm_' + Date.now() + '_' + index, label: b, book: currentBook || "Genesi", chapter: 1, verse: 1 };
+      }
+      return {
+        id: b.id || 'bm_' + Date.now() + '_' + index,
+        label: b.label || b.name || `${b.book || 'Genesi'} ${b.chapter || 1}:${b.verse || 1}`,
+        book: b.book || "Genesi",
+        chapter: b.chapter || 1,
+        verse: b.verse || 1
+      };
+    });
+    localStorage.setItem('ABible26_bookmarks', JSON.stringify(bookmarks));
+
+    let currentVersesData = [];
+    let currentSelectionRange = null;
+    let contextTargetVerse = 1;
+    let editingNoteSpan = null;
+    let editingBookmarkId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initDB();
+      applyTheme(currentTheme);
+      applyFontSize(currentFontSize);
+      await refreshVersionDropdown();
+
+      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+        currentTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+        applyTheme(currentTheme);
+      });
+
+      document.getElementById('btn-font-increase').addEventListener('click', () => {
+        if (currentFontSize < 2.2) {
+          currentFontSize += 0.1;
+          applyFontSize(currentFontSize);
+        }
+      });
+
+      document.getElementById('btn-font-decrease').addEventListener('click', () => {
+        if (currentFontSize > 0.8) {
+          currentFontSize -= 0.1;
+          applyFontSize(currentFontSize);
+        }
+      });
+
+      document.getElementById('btn-prev-chap-head').addEventListener('click', navigatePrevChapter);
+      document.getElementById('btn-next-chap-head').addEventListener('click', navigateNextChapter);
+
+      document.getElementById('btn-open-versions-modal').addEventListener('click', () => {
+        document.getElementById('versions-modal').style.display = 'flex';
+      });
+      document.getElementById('btn-close-versions-modal').addEventListener('click', () => {
+        document.getElementById('versions-modal').style.display = 'none';
+      });
+
+      document.getElementById('json-input').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files);
+        if (!files.length) return;
+
+        for (const file of files) {
+          const versionName = file.name.replace(/\.[^/.]+$/, "");
+          const text = await file.text();
+          try {
+            let parsed = JSON.parse(text);
+            let verses = Array.isArray(parsed) ? parsed : [parsed];
+            verses = verses.map(v => ({
+              ...v,
+              version: versionName,
+              book_name: v.book_name || v.book_title || defaultBookNames[v.book] || `Libro ${v.book}`
+            }));
+            await saveVersionToDB(versionName, verses);
+            currentVersion = versionName;
+          } catch (err) {
+            alert(`Errore file: ${file.name}`);
+          }
+        }
+        saveState();
+        await refreshVersionDropdown();
+        e.target.value = '';
+      });
+
+      document.getElementById('version-select').addEventListener('change', async (e) => {
+        currentVersion = e.target.value;
+        saveState();
+        await loadAndRenderCurrentState();
+      });
+
+      document.getElementById('btn-delete-version').addEventListener('click', async () => {
+        if (!currentVersion) return;
+        if (confirm(`Rimuovere la versione "${currentVersion}"?`)) {
+          await deleteVersionFromDB(currentVersion);
+          currentVersion = "";
+          saveState();
+          await refreshVersionDropdown();
+        }
+      });
+
+      document.getElementById('book-select').addEventListener('change', (e) => {
+        currentBook = e.target.value;
+        setupChapterSelect();
+        saveState();
+        renderChapter(currentChapter);
+      });
+
+      document.getElementById('chapter-select').addEventListener('change', (e) => {
+        currentChapter = parseInt(e.target.value);
+        saveState();
+        renderChapter(currentChapter);
+      });
+
+      document.getElementById('notes-select').addEventListener('change', (e) => {
+        const index = e.target.value;
+        if (index === "") return;
+        const noteSpans = document.querySelectorAll('.has-note');
+        if (noteSpans[index]) {
+          displayNoteInRightPanel(noteSpans[index]);
+        }
+      });
+
+      document.getElementById('btn-edit-note').addEventListener('click', () => {
+        const index = document.getElementById('notes-select').value;
+        if (index === "") return;
+        const noteSpans = document.querySelectorAll('.has-note');
+        if (noteSpans[index]) openNoteModal(noteSpans[index]);
+      });
+
+      document.getElementById('docs-select').addEventListener('change', async (e) => {
+        const docId = e.target.value;
+        if (docId) displayDocInRightPanel(docId);
+      });
+
+      document.getElementById('btn-open-doc').addEventListener('click', () => {
+        const docId = document.getElementById('docs-select').value;
+        if (docId) displayDocInRightPanel(docId);
+      });
+
+      document.getElementById('bookmarks-select').addEventListener('change', (e) => {
+        const bId = e.target.value;
+        if (!bId) return;
+        const b = bookmarks.find(item => item.id === bId);
+        if (b) jumpToBookmark(b);
+      });
+
+      document.getElementById('btn-edit-bookmark').addEventListener('click', () => {
+        const bId = document.getElementById('bookmarks-select').value;
+        if (!bId) return;
+        const b = bookmarks.find(item => item.id === bId);
+        if (b) openBookmarkModal(b);
+      });
+
+      document.getElementById('btn-clear-panel').addEventListener('click', () => {
+        showInRightPanel("Dettagli / Contenuto", "Seleziona una nota o un file di studio per visualizzarne il contenuto qui.");
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        handleSearch(e.target.value.trim());
+      });
+
+      document.getElementById('modal-cancel').addEventListener('click', closeNoteModal);
+      document.getElementById('modal-save').addEventListener('click', saveNote);
+      document.getElementById('modal-delete-note').addEventListener('click', deleteNote);
+
+      document.getElementById('modal-cancel-bookmark').addEventListener('click', closeBookmarkModal);
+      document.getElementById('modal-save-bookmark').addEventListener('click', saveBookmark);
+      document.getElementById('modal-delete-bookmark').addEventListener('click', deleteBookmark);
+
+      document.getElementById('doc-file-input').addEventListener('change', handleDocUpload);
+
+      setupContextMenu();
+      updateBookmarksUI();
+      await refreshDocsUI();
+    });
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      if (theme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.getElementById('btn-toggle-theme').textContent = '☀️ Chiaro';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.getElementById('btn-toggle-theme').textContent = '🌙 Scuro';
+      }
+      localStorage.setItem('ABible26_theme', theme);
+    }
+
+    function applyFontSize(size) {
+      currentFontSize = parseFloat(size.toFixed(2));
+      document.documentElement.style.setProperty('--reader-font-size', `${currentFontSize}rem`);
+      localStorage.setItem('ABible26_fontSize', currentFontSize);
+    }
+
+    function getAvailableChapters() {
+      const filtered = currentVersesData.filter(item => item.book_name === currentBook);
+      return [...new Set(filtered.map(item => item.chapter))].sort((a, b) => a - b);
+    }
+
+    function navigatePrevChapter() {
+      const chapters = getAvailableChapters();
+      const currentIndex = chapters.indexOf(currentChapter);
+
+      if (currentIndex > 0) {
+        currentChapter = chapters[currentIndex - 1];
+      } else {
+        const books = [...new Set(currentVersesData.map(item => item.book_name))];
+        const currentBookIndex = books.indexOf(currentBook);
+        if (currentBookIndex > 0) {
+          currentBook = books[currentBookIndex - 1];
+          document.getElementById('book-select').value = currentBook;
+          setupChapterSelect();
+          const prevBookChapters = getAvailableChapters();
+          currentChapter = prevBookChapters[prevBookChapters.length - 1];
+        } else {
+          return;
+        }
+      }
+
+      document.getElementById('chapter-select').value = currentChapter;
+      saveState();
+      renderChapter(currentChapter);
+    }
+
+    function navigateNextChapter() {
+      const chapters = getAvailableChapters();
+      const currentIndex = chapters.indexOf(currentChapter);
+
+      if (currentIndex < chapters.length - 1) {
+        currentChapter = chapters[currentIndex + 1];
+      } else {
+        const books = [...new Set(currentVersesData.map(item => item.book_name))];
+        const currentBookIndex = books.indexOf(currentBook);
+        if (currentBookIndex < books.length - 1) {
+          currentBook = books[currentBookIndex + 1];
+          document.getElementById('book-select').value = currentBook;
+          setupChapterSelect();
+          const nextBookChapters = getAvailableChapters();
+          currentChapter = nextBookChapters[0];
+        } else {
+          return;
+        }
+      }
+
+      document.getElementById('chapter-select').value = currentChapter;
+      saveState();
+      renderChapter(currentChapter);
+    }
+
+    function setupContextMenu() {
+      const reader = document.getElementById('reader');
+      const menu = document.getElementById('context-menu');
+
+      reader.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        
+        const verseElem = e.target.closest('.verse');
+        if (verseElem) {
+          const verseNumElem = verseElem.querySelector('.verse-text');
+          if (verseNumElem && verseNumElem.dataset.verse) {
+            contextTargetVerse = parseInt(verseNumElem.dataset.verse);
+          }
+        } else {
+          contextTargetVerse = 1;
+        }
+
+        const selection = window.getSelection();
+        if (selection.rangeCount && !selection.isCollapsed) {
+          currentSelectionRange = selection.getRangeAt(0).cloneRange();
+        }
+        showContextMenu(e.clientX, e.clientY);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target)) {
+          hideContextMenu();
+        }
+      });
+
+      document.getElementById('ctx-highlight').addEventListener('click', () => {
+        applyHighlight();
+        hideContextMenu();
+      });
+
+      document.getElementById('ctx-add-note').addEventListener('click', () => {
+        hideContextMenu();
+        openNoteModal();
+      });
+
+      document.getElementById('ctx-attach-doc').addEventListener('click', () => {
+        if (currentSelectionRange) {
+          document.getElementById('doc-file-input').click();
+        } else {
+          alert("Seleziona prima una parola o frase a cui allegare il file.");
+        }
+        hideContextMenu();
+      });
+
+      document.getElementById('ctx-add-bookmark').addEventListener('click', () => {
+        createManualBookmark();
+        hideContextMenu();
+      });
+    }
+
+    function showContextMenu(x, y) {
+      const menu = document.getElementById('context-menu');
+      menu.style.left = `${x}px`;
+      menu.style.top = `${y}px`;
+      menu.style.display = 'flex';
+    }
+
+    function hideContextMenu() {
+      document.getElementById('context-menu').style.display = 'none';
+    }
+
+    function saveState() {
+      localStorage.setItem('ABible26_activeVersion', currentVersion);
+      localStorage.setItem('ABible26_activeBook', currentBook);
+      localStorage.setItem('ABible26_activeChapter', currentChapter);
+    }
+
+    async function refreshVersionDropdown() {
+      const versions = await getAllVersionNamesFromDB();
+      const select = document.getElementById('version-select');
+      select.innerHTML = '';
+
+      if (versions.length === 0) {
+        currentVersion = "";
+        saveState();
+        document.getElementById('reader').innerHTML = '<p style="color: var(--text-muted);">Nessuna versione presente. Importa un file JSON per iniziare.</p>';
+        document.getElementById('version-tag').textContent = 'Versione: Nessuna';
+        return;
+      }
+
+      versions.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v; opt.textContent = v;
+        select.appendChild(opt);
+      });
+
+      if (!versions.includes(currentVersion)) currentVersion = versions[0];
+      select.value = currentVersion;
+      await loadAndRenderCurrentState();
+    }
+
+    async function loadAndRenderCurrentState() {
+      if (!currentVersion) return;
+      currentVersesData = await getVersionFromDB(currentVersion);
+      
+      currentVersesData = currentVersesData.map(v => ({
+        ...v,
+        book_name: v.book_name || v.book_title || defaultBookNames[v.book] || `Libro ${v.book}`
+      }));
+
+      setupBookSelect();
+      setupChapterSelect();
+      renderChapter(currentChapter);
+    }
+
+    function setupBookSelect() {
+      const select = document.getElementById('book-select');
+      select.innerHTML = '';
+      const books = [...new Set(currentVersesData.map(item => item.book_name))];
+
+      books.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b; opt.textContent = b;
+        select.appendChild(opt);
+      });
+
+      if (books.length > 0) {
+        if (!books.includes(currentBook)) currentBook = books[0];
+        select.value = currentBook;
+      }
+    }
+
+    function setupChapterSelect() {
+      const select = document.getElementById('chapter-select');
+      select.innerHTML = '';
+      const filtered = currentVersesData.filter(item => item.book_name === currentBook);
+      const chapters = [...new Set(filtered.map(item => item.chapter))];
+
+      chapters.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = `Capitolo ${c}`;
+        select.appendChild(opt);
+      });
+
+      if (chapters.length > 0) {
+        if (!chapters.includes(currentChapter)) currentChapter = chapters[0];
+        select.value = currentChapter;
+      }
+    }
+
+    function renderChapter(chap) {
+      const reader = document.getElementById('reader');
+      reader.innerHTML = '';
+
+      const verses = currentVersesData.filter(item => item.book_name === currentBook && item.chapter === chap);
+
+      if (verses.length > 0) {
+        document.getElementById('current-title').textContent = `${currentBook} ${chap}`;
+        document.getElementById('version-tag').textContent = `Versione: ${currentVersion}`;
+      } else {
+        reader.innerHTML = '<p style="color: var(--text-muted);">Nessun testo disponibile.</p>';
+        return;
+      }
+
+      verses.forEach(v => {
+        const vDiv = document.createElement('div');
+        vDiv.className = 'verse';
+        vDiv.id = `verse-${v.verse}`;
+
+        vDiv.innerHTML = `
+          <span class="verse-number">${v.verse}</span>
+          <span class="verse-text" data-verse="${v.verse}">${v.text}</span>
+        `;
+        reader.appendChild(vDiv);
+      });
+
+      const bottomNav = document.createElement('div');
+      bottomNav.className = 'bottom-nav-container';
+      bottomNav.innerHTML = `
+        <button id="btn-prev-chap-bottom" class="btn-secondary" style="padding: 0.5rem 1rem;">◄ Capitolo Prec.</button>
+        <button id="btn-next-chap-bottom" class="btn-secondary" style="padding: 0.5rem 1rem;">Capitolo Succ. ►</button>
+      `;
+      reader.appendChild(bottomNav);
+
+      document.getElementById('btn-prev-chap-bottom').onclick = () => {
+        navigatePrevChapter();
+        reader.scrollTop = 0;
+      };
+      document.getElementById('btn-next-chap-bottom').onclick = () => {
+        navigateNextChapter();
+        reader.scrollTop = 0;
+      };
+
+      applyStoredAnnotations(currentVersion, currentBook, chap);
+      refreshNotesUI();
+      refreshDocsUI();
+    }
+
+    function showInRightPanel(title, textContent, actionsHTML = '') {
+      document.getElementById('panel-view-title').textContent = title;
+      document.getElementById('panel-content-display').textContent = textContent;
+      document.getElementById('panel-actions').innerHTML = actionsHTML;
+    }
+
+    function displayNoteInRightPanel(noteSpan) {
+      editingNoteSpan = noteSpan;
+      const actionsHTML = `
+        <button onclick="removeNoteFromPanel()" class="btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Elimina Nota</button>
+      `;
+      showInRightPanel(`Nota: "${noteSpan.innerText}"`, noteSpan.title, actionsHTML);
+    }
+
+    function removeNoteFromPanel() {
+      if (editingNoteSpan) {
+        const textNode = document.createTextNode(editingNoteSpan.innerText);
+        editingNoteSpan.parentNode.replaceChild(textNode, editingNoteSpan);
+        editingNoteSpan = null;
+        saveCurrentAnnotations();
+        refreshNotesUI();
+        showInRightPanel("Dettagli / Contenuto", "Nota eliminata con successo.");
+      }
+    }
+
+    async function displayDocInRightPanel(docId) {
+      const doc = await getDocFromDB(docId);
+      if (!doc) return;
+
+      const blob = new Blob([doc.data], { type: doc.fileType || 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+
+      const actionsHTML = `
+        <a href="${url}" download="${doc.fileName}" class="button" style="padding: 0.4rem 0.8rem; background: var(--accent); color: #fff; border-radius: 6px; font-weight: 600; text-decoration: none; font-size: 0.8rem;">Scarica File</a>
+        <button onclick="removeDocFromPanel('${docId}')" class="btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Elimina</button>
+      `;
+
+      showInRightPanel(`File di studio: ${doc.fileName}`, doc.preview, actionsHTML);
+    }
+
+    async function removeDocFromPanel(docId) {
+      if (confirm("Vuoi eliminare questo file di studio?")) {
+        await deleteDocFromDB(docId);
+        const docSpan = document.querySelector(`.has-doc[data-doc-id="${docId}"]`);
+        if (docSpan) {
+          const textNode = document.createTextNode(docSpan.innerText);
+          docSpan.parentNode.replaceChild(textNode, docSpan);
+        }
+        saveCurrentAnnotations();
+        await refreshDocsUI();
+        showInRightPanel("Dettagli / Contenuto", "File di studio eliminato con successo.");
+      }
+    }
+
+    function handleSearch(query) {
+      const container = document.getElementById('search-results');
+      container.innerHTML = '';
+
+      if (!query || query.length < 2) return;
+
+      const matches = currentVersesData.filter(v => 
+        v.text.toLowerCase().includes(query.toLowerCase())
+      );
+
+      if (matches.length === 0) {
+        container.innerHTML = '<span style="color: var(--text-muted); font-size: 0.8rem;">Nessun risultato trovato</span>';
+        return;
+      }
+
+      matches.slice(0, 15).forEach(m => {
+        const item = document.createElement('div');
+        item.className = 'search-item';
+        
+        const regex = new RegExp(`(${query})`, 'gi');
+        const highlightedText = m.text.replace(regex, `<mark style="background: var(--highlight-color); color: #000;">$1</mark>`);
+        
+        item.innerHTML = `<strong>${m.book_name} ${m.chapter}:${m.verse}</strong> - ${highlightedText}`;
+        item.onclick = () => {
+          currentBook = m.book_name;
+          currentChapter = m.chapter;
+          saveState();
+          document.getElementById('book-select').value = m.book_name;
+          setupChapterSelect();
+          renderChapter(m.chapter);
+          setTimeout(() => {
+            const elem = document.getElementById(`verse-${m.verse}`);
+            if (elem) elem.scrollIntoView({ behavior: 'smooth' });
+          }, 100);
+        };
+        container.appendChild(item);
+      });
+    }
+
+    function createManualBookmark() {
+      if (!currentBook) return;
+      const targetVerse = contextTargetVerse || 1;
+      const defaultLabel = `${currentBook} ${currentChapter}:${targetVerse}`;
+      bookmarks.push({ id: 'bm_' + Date.now(), label: defaultLabel, book: currentBook, chapter: currentChapter, verse: targetVerse });
+      localStorage.setItem('ABible26_bookmarks', JSON.stringify(bookmarks));
+      updateBookmarksUI();
+    }
+
+    function updateBookmarksUI() {
+      const select = document.getElementById('bookmarks-select');
+      select.innerHTML = '';
+
+      if (bookmarks.length === 0) {
+        select.innerHTML = '<option value="">Nessun segnalibro salvato</option>';
+        return;
+      }
+
+      bookmarks.forEach((b) => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = b.label || 'Segnalibro';
+        select.appendChild(opt);
+      });
+    }
+
+    function jumpToBookmark(b) {
+      currentBook = b.book;
+      currentChapter = b.chapter;
+      saveState();
+      document.getElementById('book-select').value = b.book;
+      setupChapterSelect();
+      renderChapter(b.chapter);
+      setTimeout(() => {
+        const elem = document.getElementById(`verse-${b.verse}`);
+        if (elem) elem.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+
+    function openBookmarkModal(b) {
+      editingBookmarkId = b.id;
+      document.getElementById('modal-bookmark-label-input').value = b.label || '';
+      document.getElementById('bookmark-modal').style.display = 'flex';
+    }
+
+    function closeBookmarkModal() {
+      document.getElementById('bookmark-modal').style.display = 'none';
+      editingBookmarkId = null;
+    }
+
+    function saveBookmark() {
+      const newLabel = document.getElementById('modal-bookmark-label-input').value.trim();
+      if (!newLabel || !editingBookmarkId) return;
+
+      const b = bookmarks.find(item => item.id === editingBookmarkId);
+      if (b) {
+        b.label = newLabel;
+        localStorage.setItem('ABible26_bookmarks', JSON.stringify(bookmarks));
+        updateBookmarksUI();
+      }
+      closeBookmarkModal();
+    }
+
+    function deleteBookmark() {
+      if (!editingBookmarkId) return;
+      bookmarks = bookmarks.filter(item => item.id !== editingBookmarkId);
+      localStorage.setItem('ABible26_bookmarks', JSON.stringify(bookmarks));
+      updateBookmarksUI();
+      closeBookmarkModal();
+    }
+
+    function openNoteModal(existingSpan = null) {
+      const deleteBtn = document.getElementById('modal-delete-note');
+      const labelInput = document.getElementById('modal-note-label-input');
+      const contentInput = document.getElementById('modal-note-input');
+
+      if (existingSpan) {
+        editingNoteSpan = existingSpan;
+        document.getElementById('modal-note-title').textContent = "Modifica Nota & Testo";
+        labelInput.value = existingSpan.innerText;
+        contentInput.value = existingSpan.title;
+        deleteBtn.style.display = 'block';
+        document.getElementById('note-modal').style.display = 'flex';
+      } else {
+        editingNoteSpan = null;
+        const selection = window.getSelection();
+        if ((!selection.rangeCount || selection.isCollapsed) && !currentSelectionRange) {
+          alert("Seleziona una parola o frase a cui allegare la nota.");
+          return;
+        }
+        if (selection.rangeCount && !selection.isCollapsed) {
+          currentSelectionRange = selection.getRangeAt(0).cloneRange();
+        }
+        document.getElementById('modal-note-title').textContent = "Aggiungi Nota Contestuale";
+        labelInput.value = currentSelectionRange ? currentSelectionRange.toString() : '';
+        contentInput.value = '';
+        deleteBtn.style.display = 'none';
+        document.getElementById('note-modal').style.display = 'flex';
+      }
+    }
+
+    function closeNoteModal() {
+      document.getElementById('note-modal').style.display = 'none';
+      currentSelectionRange = null;
+      editingNoteSpan = null;
+    }
+
+    function saveNote() {
+      const noteLabel = document.getElementById('modal-note-label-input').value.trim();
+      const noteText = document.getElementById('modal-note-input').value.trim();
+      
+      if (!noteText || !noteLabel) {
+        alert("Inserisci sia la parola/etichetta che il testo della nota.");
+        return;
+      }
+
+      if (editingNoteSpan) {
+        editingNoteSpan.innerText = noteLabel;
+        editingNoteSpan.title = noteText;
+        editingNoteSpan.onclick = () => displayNoteInRightPanel(editingNoteSpan);
+      } else if (currentSelectionRange) {
+        const span = document.createElement('span');
+        span.className = 'has-note';
+        span.innerText = noteLabel;
+        span.title = noteText;
+        span.onclick = () => displayNoteInRightPanel(span);
+        currentSelectionRange.deleteContents();
+        currentSelectionRange.insertNode(span);
+      }
+
+      closeNoteModal();
+      window.getSelection().removeAllRanges();
+      saveCurrentAnnotations();
+      refreshNotesUI();
+    }
+
+    function deleteNote() {
+      if (editingNoteSpan) {
+        const textNode = document.createTextNode(editingNoteSpan.innerText);
+        editingNoteSpan.parentNode.replaceChild(textNode, editingNoteSpan);
+        closeNoteModal();
+        saveCurrentAnnotations();
+        refreshNotesUI();
+      }
+    }
+
+    function refreshNotesUI() {
+      const select = document.getElementById('notes-select');
+      select.innerHTML = '';
+      const noteSpans = document.querySelectorAll('.has-note');
+
+      if (noteSpans.length === 0) {
+        select.innerHTML = '<option value="">Nessuna nota presente</option>';
+        return;
+      }
+
+      noteSpans.forEach((span, index) => {
+        const opt = document.createElement('option');
+        opt.value = index;
+        opt.textContent = `${span.innerText}: ${span.title}`;
+        select.appendChild(opt);
+      });
+    }
+
+    async function refreshDocsUI() {
+      const select = document.getElementById('docs-select');
+      select.innerHTML = '';
+      const allDocs = await getAllDocsFromDB();
+
+      if (allDocs.length === 0) {
+        select.innerHTML = '<option value="">Nessun file caricato</option>';
+        return;
+      }
+
+      allDocs.forEach((doc) => {
+        const opt = document.createElement('option');
+        opt.value = doc.id;
+        opt.textContent = doc.fileName;
+        select.appendChild(opt);
+      });
+    }
+
+    async function handleDocUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !currentSelectionRange) return;
+
+      const docId = 'doc_' + Date.now();
+      const arrayBuffer = await file.arrayBuffer();
+      let previewText = "Anteprima non disponibile per questo formato. Scarica il file per leggerlo.";
+
+      if (file.type.includes('text') || file.name.endsWith('.txt')) {
+        previewText = new TextDecoder().decode(arrayBuffer);
+      }
+
+      await saveDocToDB(docId, file.name, file.type, arrayBuffer, previewText);
+
+      const span = document.createElement('span');
+      span.className = 'has-doc';
+      span.dataset.docId = docId;
+      span.title = `File di studio: ${file.name}`;
+      span.onclick = () => displayDocInRightPanel(docId);
+      currentSelectionRange.surroundContents(span);
+
+      window.getSelection().removeAllRanges();
+      saveCurrentAnnotations();
+      await refreshDocsUI();
+      e.target.value = '';
+    }
+
+    function applyHighlight() {
+      const selection = window.getSelection();
+      let range = null;
+
+      if (selection.rangeCount && !selection.isCollapsed) {
+        range = selection.getRangeAt(0);
+      } else if (currentSelectionRange) {
+        range = currentSelectionRange;
+      }
+
+      if (!range) return;
+
+      const span = document.createElement('span');
+      span.className = 'highlighted';
+      range.surroundContents(span);
+      window.getSelection().removeAllRanges();
+      saveCurrentAnnotations();
+    }
+
+    function saveCurrentAnnotations() {
+      const clone = document.getElementById('reader').cloneNode(true);
+      const bNav = clone.querySelector('.bottom-nav-container');
+      if (bNav) bNav.remove();
+
+      const key = `${currentVersion}_${currentBook}_${currentChapter}`;
+      annotations[key] = clone.innerHTML;
+      localStorage.setItem('ABible26_annotations', JSON.stringify(annotations));
+    }
+
+    function applyStoredAnnotations(version, book, chap) {
+      const key = `${version}_${book}_${chap}`;
+      if (annotations[key]) {
+        const reader = document.getElementById('reader');
+        reader.innerHTML = annotations[key];
+
+        const bottomNav = document.createElement('div');
+        bottomNav.className = 'bottom-nav-container';
+        bottomNav.innerHTML = `
+          <button id="btn-prev-chap-bottom" class="btn-secondary" style="padding: 0.5rem 1rem;">◄ Capitolo Prec.</button>
+          <button id="btn-next-chap-bottom" class="btn-secondary" style="padding: 0.5rem 1rem;">Capitolo Succ. ►</button>
+        `;
+        reader.appendChild(bottomNav);
+
+        document.getElementById('btn-prev-chap-bottom').onclick = () => {
+          navigatePrevChapter();
+          reader.scrollTop = 0;
+        };
+        document.getElementById('btn-next-chap-bottom').onclick = () => {
+          navigateNextChapter();
+          reader.scrollTop = 0;
+        };
+
+        document.querySelectorAll('.has-doc').forEach(el => {
+          el.onclick = () => displayDocInRightPanel(el.dataset.docId);
+        });
+        document.querySelectorAll('.has-note').forEach((el, index) => {
+          el.onclick = () => {
+            displayNoteInRightPanel(el);
+            document.getElementById('notes-select').value = index;
+          };
+        });
+      }
+    }
+  </script>
+</body>
+</html>
